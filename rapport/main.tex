@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+\definecolor{accent}{RGB}{24,95,165}
+\definecolor{noteback}{RGB}{245,243,236}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Définition}[section]
+\newtheorem{hypothese}{Hypothèse}[section]
+\newtheorem{exemple}{Exemple}[section]
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{theoreme}{Théorème}[section]
+\newtheorem{lemme}{Lemme}[section]
+\theoremstyle{remark}
+\newtheorem{remarque}{Remarque}[section]
+
+\newcommand{\Zones}{\mathcal{Z}}
+\newcommand{\Mouv}{\mathcal{M}}
+\newcommand{\Capa}{K}
+\newcommand{\mv}[2]{#1\!\to\!#2}
+\newcommand{\Dmax}{D_{\max}}
+\newcommand{\aval}[1]{\textcolor{accent}{\textbf{[À valider : #1]}}}
+\newcommand{\arediger}[1]{\textcolor{accent}{\textit{[À rédiger : #1]}}}
+
+\title{Simulation d'un carrefour multivoies et multibranches\\[2pt]
+\large Modélisation d'un système concurrent : synchronisation, priorités et interblocage}
+\author{[Noms des membres de l'équipe]\\[2pt] Systèmes d'exploitation}
+\date{Version de travail du \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Nous étudions la circulation dans un carrefour multivoies et multibranches comme un système concurrent : les véhicules, piétons, convois et véhicules prioritaires sont des \emph{processus} ; les zones de chaussée sont des \emph{ressources} partagées à capacité limitée ; le code de la route joue le rôle d'une \emph{politique d'ordonnancement et de synchronisation}. Ce document pose le cadre du projet, fixe le vocabulaire et donne les définitions formelles qui servent de base au modèle mathématique (automates temporisés, graphe de conflits, algèbre linéaire), à la prévention de l'interblocage et à la simulation en C/POSIX.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+\input{sections/01-introduction}
+\input{sections/02-vocabulaire}
+\input{sections/03-definitions}
+\input{sections/04-modele}
+\input{sections/05-proprietes}
+\input{sections/06-extensions}
+\input{sections/07-performance}
+\input{sections/08-a-venir}
+
+\begin{thebibliography}{9}
+\bibitem{dijkstra71} E.~W. Dijkstra, \og Hierarchical ordering of sequential processes\fg, \emph{Acta Informatica}, 1(2):115--138, 1971.
+\bibitem{coffman71} E.~G. Coffman, M.~J. Elphick et A.~Shoshani, \og System deadlocks\fg, \emph{ACM Computing Surveys}, 3(2):67--78, 1971.
+\bibitem{alur94} R.~Alur et D.~L. Dill, \og A theory of timed automata\fg, \emph{Theoretical Computer Science}, 126(2):183--235, 1994.
+\bibitem{little61} J.~D.~C. Little, \og A proof for the queuing formula $L=\lambda W$\fg, \emph{Operations Research}, 9(3):383--387, 1961.
+\bibitem{dresner08} K.~Dresner et P.~Stone, \og A multiagent approach to autonomous intersection management\fg, \emph{Journal of Artificial Intelligence Research}, 31:591--656, 2008.
+\bibitem{norris97} J.~R. Norris, \emph{Markov Chains}, Cambridge University Press, 1997.
+\bibitem{puterman94} M.~L. Puterman, \emph{Markov Decision Processes}, Wiley, 1994.
+\bibitem{silberschatz18} A.~Silberschatz, P.~B. Galvin et G.~Gagne, \emph{Operating System Concepts}, 10\textsuperscript{e} éd., Wiley, 2018.
+\end{thebibliography}
+
+\end{document}

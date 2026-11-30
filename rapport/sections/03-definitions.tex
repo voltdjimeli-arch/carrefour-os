@@ -1,0 +1,146 @@
+\section{Définitions formelles}\label{sec:def}
+
+Cette section pose les objets mathématiques de base. Les notations sont celles du modèle global : $\Zones$ désigne l'ensemble des zones, $\Mouv$ celui des mouvements, $B$ la matrice d'incidence et $\Capa$ le vecteur des capacités.
+
+\subsection{Carrefour, zones et mouvements}
+
+\begin{definition}[Carrefour]
+Un \emph{carrefour} est donné par un ensemble fini de branches $\{b_1,\dots,b_N\}$ avec $N\ge 3$, chacune munie de voies entrantes et sortantes, et par un ensemble fini $\Zones$ de \emph{zones de conflit}. Chaque zone $z\in\Zones$ a une \emph{capacité} $\Capa_z\in\mathbb{N}^*$ : le nombre maximal de processus qui peuvent l'occuper simultanément.
+\end{definition}
+
+\begin{definition}[Mouvement]
+Un \emph{mouvement} $m$ est un triplet $(b^{\mathrm{in}},b^{\mathrm{out}},(z_1,\dots,z_k))$ formé d'une branche d'entrée, d'une branche de sortie et de la suite ordonnée des zones traversées. Son \emph{support} est $S(m)=\{z_1,\dots,z_k\}$. On note $\Mouv$ l'ensemble des mouvements.
+\end{definition}
+
+\begin{definition}[Matrice d'incidence]\label{def:incidence}
+La \emph{matrice d'incidence} $B\in\mathbb{N}^{|\Mouv|\times|\Zones|}$ donne, pour chaque mouvement $m$ et chaque zone $z$, le nombre $B_{mz}$ d'unités de capacité que $m$ consomme dans $z$ ; en particulier $S(m)=\{z : B_{mz}>0\}$. Dans le cas usuel, $B$ est binaire : $B_{mz}=1$ si $z\in S(m)$, et $0$ sinon. Les poids supérieurs à $1$ servent à modéliser les lecteurs et les rédacteurs (section~\ref{sec:ext}).
+\end{definition}
+
+\begin{hypothese}[Réalisabilité]\label{hyp:realisable}
+Tout mouvement est réalisable seul : $B_{mz}\le\Capa_z$ pour tout $m$ et tout $z$.
+\end{hypothese}
+
+\begin{definition}[Conflit]\label{def:conflit}
+Deux mouvements $m,n$ (éventuellement égaux) sont \emph{en conflit} s'il existe une zone $z$ avec $B_{mz}+B_{nz}>\Capa_z$ : deux processus qui les suivent ne peuvent pas être actifs ensemble. Le \emph{graphe de conflits} est le graphe non orienté $G=(\Mouv,E)$ où $\{m,n\}\in E$ si et seulement si $m\neq n$ sont en conflit. Deux mouvements non en conflit sont dits \emph{compatibles}. On note aussi $m\bowtie n$ lorsque $S(m)\cap S(n)\neq\emptyset$ (supports communs) ; sous l'hypothèse~\ref{hyp:realisable}, un conflit implique $m\bowtie n$.
+\end{definition}
+
+\begin{remarque}
+Le nombre de zones partagées par $m$ et $n$ est $(BB^{\top})_{mn}$, donc $m$ et $n$ sont en conflit si et seulement si $(BB^{\top})_{mn}\ge 1$ pour $m\ne n$. Ce critère est exact lorsque $B$ est binaire et que toutes les capacités valent~$1$ ; alors conflit et $\bowtie$ coïncident. Dès que $\Capa_z\ge2$, la compatibilité deux à deux ne suffit plus : trois mouvements de poids~$1$ sont deux à deux compatibles dans une zone de capacité~$2$, mais pas ensemble. La condition exacte est la contrainte de capacité~\eqref{eq:surete} de la définition~\ref{def:sure}, dont le graphe n'est qu'un résumé.
+\end{remarque}
+
+\subsection{Processus, occupation et sûreté}
+
+\begin{definition}[Processus]
+Un \emph{processus} (ou \emph{requête}) est un quintuplet $p=(\mathrm{id}_p,m_p,r_p,d_p,c_p)$ : un identifiant $\mathrm{id}_p\in\mathbb{N}$ (distinct pour chaque processus), un mouvement $m_p\in\Mouv$, une date de demande $r_p\ge0$, une durée de détention $d_p>0$ (temps écoulé entre l'admission et la libération) et une classe de priorité $c_p$.
+\end{definition}
+
+\begin{definition}[Configuration sûre]\label{def:sure}
+Soit $a\in\mathbb{N}^{\Mouv}$ le vecteur dont la composante $a_m$ est le nombre de processus actifs suivant le mouvement $m$. L'\emph{occupation} des zones est le vecteur $o(a)=B^{\top}a$, de composantes $o_z=\sum_{m}B_{mz}\,a_m$. La configuration $a$ est \emph{sûre} si
+\begin{equation}\label{eq:surete}
+B^{\top}a\;\le\;\Capa\qquad\text{(composante par composante).}
+\end{equation}
+\end{definition}
+
+\begin{definition}[Admission]
+Une requête de mouvement $m$ est \emph{admissible} dans la configuration sûre $a$ si $B^{\top}(a+e_m)\le\Capa$, où $e_m$ est le $m$-ième vecteur de base. L'\emph{admission} fait passer de $a$ à $a+e_m$.
+\end{definition}
+
+\begin{definition}[Invariant de sûreté]
+Le système vérifie la \emph{sûreté} si toutes les configurations atteignables satisfont~\eqref{eq:surete}. Une collision correspond à une configuration qui viole~\eqref{eq:surete}.
+\end{definition}
+
+\subsection{Interblocage, famine et préemption}
+
+\begin{definition}[Interblocage]
+Dans une exécution donnée, un \emph{interblocage} est un ensemble non vide $D$ de processus tel que chaque $p\in D$ attend une ressource détenue par un processus de $D$, et qu'aucun processus de $D$ ne peut progresser. Les conditions nécessaires sont celles de la définition~\ref{def:coffman}.
+\end{definition}
+
+\begin{definition}[Famine]
+Un processus est \emph{affamé} s'il demande l'accès et n'est jamais admis, alors que d'autres processus sont admis une infinité de fois.
+\end{definition}
+
+\begin{definition}[Préemption]
+La \emph{préemption} est le retrait forcé d'une ressource à un processus qui l'utilise.
+\end{definition}
+
+\begin{hypothese}[Absence de préemption]\label{hyp:nopreempt}
+Un processus engagé dans une zone n'en est jamais retiré : on ne déplace pas un véhicule pour résoudre un blocage. L'interblocage doit donc être \emph{prévenu} ou \emph{évité}, jamais détecté puis corrigé par retrait.
+\end{hypothese}
+
+\subsection{Instance de référence}
+
+Nous illustrons ces définitions sur l'instance de l'hypothèse~\ref{hyp:instance} : quatre branches N, E, S, O, une voie entrante et une voie sortante par branche, circulation à droite, et quatre zones $z_1,\dots,z_4$ de capacité $1$ au centre. Une zone correspond à un croisement de voies.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1,>=stealth]
+  \fill[gray!12] (-0.8,0.0) rectangle (0.8,3.6);
+  \fill[gray!12] (-0.8,-3.6) rectangle (0.8,0.0);
+  \fill[gray!12] (-3.6,-0.8) rectangle (0.0,0.8);
+  \fill[gray!12] (0.0,-0.8) rectangle (3.6,0.8);
+  \foreach \x/\y/\n in {-0.8/0/1, 0/0/2, 0/-0.8/3, -0.8/-0.8/4}
+    \draw[gray!70] (\x,\y) rectangle ++(0.8,0.8);
+  \node[font=\footnotesize\bfseries] at (-0.58,0.58) {$z_1$};
+  \node[font=\footnotesize\bfseries] at (0.58,0.58) {$z_2$};
+  \node[font=\footnotesize\bfseries] at (0.58,-0.58) {$z_3$};
+  \node[font=\footnotesize\bfseries] at (-0.58,-0.58) {$z_4$};
+  \draw[->,accent,thick] (-0.4,3.4) -- (-0.4,0.9);
+  \draw[->,accent,thick] (0.4,0.9) -- (0.4,3.4);
+  \draw[->,accent,thick] (0.4,-3.4) -- (0.4,-0.9);
+  \draw[->,accent,thick] (-0.4,-0.9) -- (-0.4,-3.4);
+  \draw[->,accent,thick] (3.4,0.4) -- (0.9,0.4);
+  \draw[->,accent,thick] (-0.9,0.4) -- (-3.4,0.4);
+  \draw[->,accent,thick] (-3.4,-0.4) -- (-0.9,-0.4);
+  \draw[->,accent,thick] (0.9,-0.4) -- (3.4,-0.4);
+  \node at (0,3.85) {Branche N};
+  \node at (0,-3.85) {Branche S};
+  \node at (-4.35,0) {Branche O};
+  \node at (4.3,0) {Branche E};
+\end{tikzpicture}
+\caption{Carrefour de référence : quatre branches, une voie entrante et une voie sortante chacune, quatre zones centrales. Les flèches indiquent le sens de circulation (à droite).}
+\label{fig:carrefour}
+\end{figure}
+
+Un mouvement suit les voies : un virage à droite traverse une zone, un tout droit en traverse deux, un virage à gauche en traverse trois. Ce choix est prudent, car un véhicule qui tourne à gauche coupe en réalité le coin ; il constitue une \emph{hypothèse de modélisation}. \aval{découpage en zones et trajectoire des virages à gauche}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}l c c c c c@{}}
+\toprule
+Mouvement & Type & $z_1$ & $z_2$ & $z_3$ & $z_4$\\
+\midrule
+$\mv{N}{S}$ & tout droit & 1 & 0 & 0 & 1\\
+$\mv{N}{O}$ & droite & 1 & 0 & 0 & 0\\
+$\mv{N}{E}$ & gauche & 1 & 0 & 1 & 1\\
+$\mv{E}{O}$ & tout droit & 1 & 1 & 0 & 0\\
+$\mv{E}{N}$ & droite & 0 & 1 & 0 & 0\\
+$\mv{E}{S}$ & gauche & 1 & 1 & 0 & 1\\
+$\mv{S}{N}$ & tout droit & 0 & 1 & 1 & 0\\
+$\mv{S}{E}$ & droite & 0 & 0 & 1 & 0\\
+$\mv{S}{O}$ & gauche & 1 & 1 & 1 & 0\\
+$\mv{O}{E}$ & tout droit & 0 & 0 & 1 & 1\\
+$\mv{O}{S}$ & droite & 0 & 0 & 0 & 1\\
+$\mv{O}{N}$ & gauche & 0 & 1 & 1 & 1\\
+\bottomrule
+\end{tabular}
+\caption{Matrice d'incidence $B$ de l'instance de référence (une ligne par mouvement).}
+\label{tab:B}
+\end{table}
+
+\begin{proposition}\label{prop:ref}
+Dans l'instance de référence :
+\begin{enumerate}[label=(\roman*)]
+\item les quatre virages à droite sont deux à deux compatibles ;
+\item les mouvements $\mv{N}{S}$ et $\mv{S}{N}$ sont compatibles ;
+\item le graphe de conflits compte $46$ arêtes sur les $66$ paires possibles ; un virage à droite est en conflit avec $5$ autres mouvements, un tout droit avec $8$, un virage à gauche avec $10$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Elle se vérifie par lecture du tableau~\ref{tab:B}. Les supports des quatre virages à droite sont $\{z_1\}$, $\{z_2\}$, $\{z_3\}$, $\{z_4\}$, deux à deux disjoints, d'où (i). Les supports de $\mv{N}{S}$ et $\mv{S}{N}$ sont $\{z_1,z_4\}$ et $\{z_2,z_3\}$, disjoints, d'où (ii). Pour (iii), le degré d'un mouvement est le nombre d'autres mouvements dont le support rencontre le sien ; il vaut $5$, $8$ ou $10$ selon le type, et la somme des degrés est $4\cdot5+4\cdot8+4\cdot10=92=2\cdot46$.
+\end{proof}
+
+\begin{remarque}
+Le virage à gauche occupe trois zones sur quatre : il n'est compatible qu'avec un seul autre mouvement (un virage à droite). C'est le mouvement le plus coûteux pour le débit, ce qui explique pourquoi les priorités et les feux le traitent à part.
+\end{remarque}

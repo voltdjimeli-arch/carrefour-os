@@ -1,0 +1,64 @@
+\section{Vocabulaire et correspondances}\label{sec:vocab}
+
+Nous employons le vocabulaire des systèmes d'exploitation, et nous gardons pour chaque terme son analogue routier afin de rendre les analogies explicites.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash\bfseries}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Terme} & \textbf{Définition (système)} & \textbf{Analogue routier}\\
+\midrule
+Processus & Entité d'exécution qui demande des ressources, s'en sert, puis les libère. & Véhicule, piéton, convoi ou ambulance qui effectue un mouvement.\\
+Ressource & Entité partagée à capacité limitée. & Zone de chaussée du carrefour.\\
+Section critique & Portion d'exécution qui exige un accès exclusif à une ressource. & Traversée d'une zone de conflit.\\
+Exclusion mutuelle & Au plus $K$ processus à la fois dans la section critique. & Deux véhicules ne se trouvent pas au même endroit.\\
+Verrou, mutex & Mécanisme qui impose l'exclusion mutuelle (opérations \texttt{lock} et \texttt{unlock}). & Réservation d'une zone avant de s'y engager.\\
+Sémaphore & Compteur d'accès à une ressource à $K$ places (opérations $P$ et $V$). & Capacité d'une zone ou d'une voie.\\
+Ordonnanceur & Composant qui choisit quel processus est servi ou admis. & Contrôleur du carrefour (feux, arbitre).\\
+Priorité & Ordre de préférence entre processus. & Priorité de passage (urgence, piéton engagé).\\
+Préemption & Retrait forcé d'une ressource à un processus qui l'utilise. & Retirer de force un véhicule engagé : \emph{exclue ici}.\\
+Condition de course & Résultat qui dépend d'un ordre d'exécution non contrôlé. & Refus de priorité et collision.\\
+Interblocage & Ensemble de processus dont chacun attend une ressource détenue par un autre du groupe. & Carrefour bloqué, chaque véhicule attend la zone occupée par un autre.\\
+Famine & Processus prêt qui n'est jamais servi. & File qui n'avance jamais malgré le trafic.\\
+File d'attente & Structure qui range les demandes en attente. & File de véhicules à l'approche (embouteillage).\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Les quatre conditions de l'interblocage}
+
+\begin{definition}[Conditions de Coffman]\label{def:coffman}
+Un interblocage ne peut se produire que si les quatre conditions suivantes sont réunies simultanément~\cite{coffman71} :
+\begin{enumerate}[label=(C\arabic*)]
+\item \emph{exclusion mutuelle} : une ressource ne peut être utilisée que par un nombre limité de processus à la fois ;
+\item \emph{détention et attente} : un processus qui détient des ressources en demande d'autres ;
+\item \emph{absence de préemption} : une ressource détenue ne peut être retirée de force ;
+\item \emph{attente circulaire} : il existe un cycle de processus, chacun attendant une ressource détenue par le suivant.
+\end{enumerate}
+\end{definition}
+
+Pour prévenir l'interblocage, il suffit donc de rendre l'une de ces conditions impossible. Dans un carrefour, (C1) est physique et (C3) est une hypothèse du problème (on ne retire pas un véhicule engagé pour le déposer ailleurs). Il reste (C2) et (C4). L'ordre physique des zones interdit de briser (C4) par un ordre total (voir l'exemple~\ref{ex:cycle}) : notre solution brisera donc \textbf{(C2)}, par une réservation tout-ou-rien décidée à la ligne d'arrêt, là où le processus ne détient encore aucune zone.
+
+\subsection{Le problème des philosophes}
+
+Le problème des philosophes~\cite{dijkstra71} est l'archétype de l'interblocage. Cinq philosophes sont assis autour d'une table ronde. Entre deux voisins se trouve une fourchette, et chaque philosophe a besoin de deux fourchettes pour manger ses spaghettis. Si chacun prend sa fourchette de gauche et attend celle de droite, personne ne mange plus jamais.
+
+\begin{center}
+\small
+\begin{tabularx}{0.9\linewidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Philosophes} & \textbf{Carrefour}\\
+\midrule
+Philosophe & Processus qui veut effectuer un mouvement\\
+Fourchette & Zone de conflit\\
+Prendre une fourchette & Occuper une zone\\
+Spaghettis (le but) & Traverser le carrefour\\
+Table ronde & Anneau d'un rond-point\\
+Chacun garde une fourchette en attendant l'autre & Chacun occupe une zone et attend la suivante\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{remarque}
+Un processus du carrefour a besoin d'un \emph{ensemble} de zones consécutives, et non de deux fourchettes. Le problème est donc plus général que sa version classique, ce qui motive la représentation par la matrice d'incidence de la section~\ref{sec:def}.
+\end{remarque}

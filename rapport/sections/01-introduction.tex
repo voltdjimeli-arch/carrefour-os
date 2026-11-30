@@ -1,0 +1,63 @@
+\section{Introduction}
+
+\subsection{Contexte et motivation}
+
+Un carrefour est un lieu où des acteurs autonomes, qui n'ont pas de vue d'ensemble, se disputent un espace limité. C'est exactement la situation d'un système d'exploitation où plusieurs processus s'exécutent en concurrence et se partagent des ressources en nombre fini : processeur, mémoire, fichiers, périphériques. Dans les deux cas, l'accès doit être réglé par des règles. Sur la route, ces règles forment le code de la route (priorités, panneaux, feux de signalisation) ; dans un système, elles prennent la forme de mécanismes de synchronisation (verrous, sémaphores) et d'une politique d'ordonnancement.
+
+Les accidents, les blocages et les embouteillages ont chacun un équivalent précis en systèmes d'exploitation.
+
+\begin{center}
+\begin{tabularx}{0.92\linewidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Situation routière} & \textbf{Phénomène en système d'exploitation}\\
+\midrule
+Collision, refus de priorité & Violation de l'exclusion mutuelle (condition de course)\\
+Carrefour bloqué, chacun attend l'autre & Interblocage\\
+Embouteillage & Files d'attente, saturation d'une ressource\\
+Ambulance qui passe en priorité & Ordonnancement à priorités\\
+Voie qui n'est jamais libérée pour un côté & Famine\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Énoncé du problème}
+
+Le sujet, tel que l'enseignant l'a présenté, consiste à simuler la circulation dans un carrefour \emph{multivoies et multibranches} et, en quelque sorte, à implémenter un code de la route. Il s'agit de :
+
+\begin{itemize}
+\item formaliser le carrefour par un modèle mathématique rigoureux ;
+\item résoudre les problèmes de synchronisation qui s'y posent ;
+\item fournir une simulation en C (en particulier C/POSIX) avec une interface graphique dans un langage au choix.
+\end{itemize}
+
+Les problèmes à traiter sont les suivants.
+
+\begin{enumerate}[label=(P\arabic*)]
+\item \textbf{Conflits de priorité} entre processus, par exemple un piéton engagé sur un passage et un véhicule qui ne s'arrête pas.
+\item \textbf{Interblocage} de type \og philosophes \fg{}, notamment dans un rond-point saturé où chaque véhicule attend la place occupée par un autre.
+\item \textbf{Files d'attente et embouteillages} aux entrées et sorties du carrefour.
+\item \textbf{Groupes indivisibles}, comme un convoi qui ne peut pas être coupé par un changement de feu.
+\item \textbf{Processus prioritaires} : ambulances, police, sapeurs-pompiers.
+\end{enumerate}
+
+\begin{hypothese}[Instance de travail]\label{hyp:instance}
+Le schéma exact du carrefour (nombre de branches et de voies, mouvements autorisés, règles de priorité, présence de feux, de panneaux ou d'un rond-point) n'a pas encore été fourni. Nous construisons donc un modèle paramétré par le nombre de branches, et nous le validons d'abord sur une instance de référence à quatre branches, une voie entrante et une voie sortante par branche, avec circulation à droite (volant à gauche). \aval{conformité avec l'énoncé du cours}
+\end{hypothese}
+
+\subsection{Propriétés visées}
+
+Nous distinguons les propriétés suivantes, qui seront formalisées au fil du document.
+
+\begin{description}[leftmargin=!,labelwidth=5.1cm]
+\item[Sûreté] Deux mouvements incompatibles ne sont jamais actifs en même temps (aucune collision).
+\item[Absence d'interblocage] Le système n'atteint jamais un état où des processus s'attendent mutuellement sans issue.
+\item[Vivacité] Tout processus admissible finit par traverser.
+\item[Absence de famine] Aucun processus n'attend indéfiniment alors que d'autres sont servis.
+\item[Qualité de service] Temps d'attente moyen et maximal, débit, longueur des files, délai de réponse aux urgences.
+\end{description}
+
+Chaque propriété est démontrée \emph{sous des hypothèses explicites} (section~\ref{sec:prop}) : la sûreté au théorème~\ref{th:surete}, l'absence d'interblocage au théorème~\ref{th:interblocage}, l'attente bornée (et donc l'absence de famine) à la proposition~\ref{prop:attente}. Une simulation, ou une exploration exhaustive d'une instance bornée, illustre et recoupe ces résultats, mais elle ne prouve pas à elle seule une propriété générale.
+
+\subsection{Démarche et plan}
+
+Notre démarche est la suivante : traduire le problème routier dans le vocabulaire des systèmes d'exploitation (section~\ref{sec:vocab}), poser des définitions formelles (section~\ref{sec:def}), puis construire le modèle global (section~\ref{sec:modele}), démontrer ses propriétés (section~\ref{sec:prop}), l'étendre aux passages piétons, aux convois, aux urgences et au rond-point (section~\ref{sec:ext}), évaluer ses performances (section~\ref{sec:perf}) et préparer la simulation (section~\ref{sec:avenir}).
