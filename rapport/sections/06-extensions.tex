@@ -1,0 +1,103 @@
+\section{Extensions du modèle}\label{sec:ext}
+
+Les extensions suivantes n'ajoutent aucun mécanisme nouveau : elles se traduisent par de nouvelles zones, de nouveaux poids dans $B$ et de nouveaux paramètres du contrôleur. Les résultats de la section~\ref{sec:prop} continuent donc de s'appliquer.
+
+\subsection{Passages piétons et problème lecteurs-rédacteurs}
+
+Un passage piéton est partagé de deux façons différentes : plusieurs piétons le traversent ensemble (ils se comportent comme des \emph{lecteurs}), mais un véhicule exige d'être seul (c'est un \emph{rédacteur}). Une seule zone de capacité~$1$ interdirait aux piétons de traverser à plusieurs ; une zone de capacité~$N_p$ avec des poids uniformes laisserait deux véhicules s'y croiser. La solution consiste à utiliser les poids de $B$.
+
+\begin{definition}[Passages piétons]\label{def:passages}
+Pour chaque branche $b$, on ajoute deux zones : $\varepsilon_b$ (le passage sur la voie entrante) et $\sigma_b$ (le passage sur la voie sortante), de capacité $\Capa=N_p$, où $N_p\ge2$ est le nombre maximal de piétons simultanés. Un mouvement de véhicule de $b^{\mathrm{in}}$ vers $b^{\mathrm{out}}$ ajoute à son support $\varepsilon_{b^{\mathrm{in}}}$ et $\sigma_{b^{\mathrm{out}}}$ avec le \emph{poids} $N_p$. Le mouvement piéton $p_b$ utilise $\varepsilon_b$ et $\sigma_b$ avec le poids $1$.
+\end{definition}
+
+\begin{proposition}\label{prop:pietons}
+Dans l'instance de référence munie des passages de la définition~\ref{def:passages} :
+\begin{enumerate}[label=(\roman*)]
+\item deux piétons sur un même passage sont compatibles, alors que deux véhicules du même mouvement sont en conflit ;
+\item le mouvement piéton $p_b$ est en conflit exactement avec les six mouvements de véhicules qui entrent par $b$ ou sortent par $b$ ;
+\item le graphe de conflits entre véhicules est inchangé (46 arêtes) ; avec les quatre mouvements piétons, il compte $70$ arêtes sur $120$ paires, et $\chi=6$ phases suffisent encore.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Deux piétons consomment $1+1=2\le N_p$ unités dans chaque passage ; deux véhicules du même mouvement consomment $N_p+N_p>N_p$. (ii) Un véhicule consomme $N_p$ unités dans $\varepsilon_b$ s'il entre par $b$ et dans $\sigma_b$ s'il sort par $b$ ; avec le poids $1$ du piéton, le total $N_p+1>N_p$ donne un conflit. Chaque branche est l'entrée de trois mouvements et la sortie de trois autres, d'où six conflits ; un piéton n'a aucun conflit avec un véhicule qui n'utilise ni $\varepsilon_b$ ni $\sigma_b$. (iii) Deux mouvements qui partagent $\varepsilon_b$ (même branche d'entrée) ou $\sigma_b$ (même branche de sortie) partagent déjà une zone centrale (lecture du tableau~\ref{tab:B}), donc aucun conflit véhicule-véhicule n'est créé ; $4\times6=24$ arêtes piétons s'ajoutent aux $46$ existantes. Le nombre de phases a été vérifié par calcul.
+\end{proof}
+
+Ce modèle fait disparaître le dilemme classique des lecteurs-rédacteurs, où une priorité absolue aux lecteurs affame les rédacteurs, et inversement. Ici, l'ordre de service $\prec$ et la condition (A2) rangent piétons et véhicules dans une même file d'attente : un piéton qui arrive derrière un véhicule plus ancien attend, un véhicule qui arrive derrière un piéton plus ancien aussi. La proposition~\ref{prop:attente} borne l'attente de chacun, tant que les avances $\theta_c$ sont finies. Lorsqu'un piéton demande à traverser, les véhicules qui touchent le passage et sont plus récents que lui cessent d'être admissibles ; ceux déjà engagés finissent, et leurs zones sont libérées avant que le piéton ne soit admis.
+
+Enfin, aucun véhicule n'est admis si l'espace de sortie, y compris le passage piéton aval, n'est pas libre : le passage est dans le support du mouvement, ce qui est exactement la réservation de sortie de l'hypothèse~\ref{hyp:atomique}.
+
+\subsection{Traversée sans signal : l'acceptation d'un créneau}
+
+Sans feu, un piéton observe la circulation et estime s'il a le temps de traverser. Ce n'est pas un verrou : c'est une observation, suivie d'une action, et la situation peut changer entre les deux. Soit un véhicule à la distance $d$ et à la vitesse $v$, et un piéton qui doit franchir une largeur $w$ à la vitesse $v_p$. Le piéton s'engage si
+\[
+\frac{d}{v}\;>\;\frac{w}{v_p}+\mu,
+\]
+où $\mu>0$ est une marge de sécurité qui absorbe le délai entre observation et action. Traverser voie par voie revient à garder une zone intermédiaire en attendant la suivante : c'est une détention-attente (C2). Il y a deux issues, comme pour les fourchettes : tester les deux voies d'un coup (tout-ou-rien), ou disposer d'un îlot refuge. Avec la circulation à droite, le véhicule le plus proche vient de la gauche du piéton. Ce mode ne garantit pas l'exclusion mutuelle : il est modélisé séparément du mode avec arbitre, et ne doit pas être fusionné avec lui sans décision explicite. \aval{modèle sans signal ou avec signal, ou les deux}
+
+\subsection{Convoi indivisible}
+
+Un convoi est \emph{un seul} processus (classe $G$), de durée de détention $d_g$. Il est admis comme une unité, et libère ses zones seulement à la fin de sa section critique, c'est-à-dire quand son dernier élément a dégagé. Si le convoi est modélisé par un segment rigide de longueur $L_g$ centré sur son barycentre, sa queue quitte une zone d'abscisse de sortie $s_{\mathrm{out}}$ lorsque l'abscisse du barycentre dépasse $s_{\mathrm{out}}+L_g/2$.
+
+\begin{lemme}[Dégagement borné]\label{lem:degagement}
+Tout processus admis sous la phase $\sigma$ libère ses zones avant la date $\tau_\sigma+\delta_{\max}$.
+\end{lemme}
+
+\begin{proof}
+Admis à la date $t$, il vérifie (A3) : $t+d_p\le\tau_\sigma+\delta_{\max}$. Il libère ses zones à la date $t+d_p$.
+\end{proof}
+
+\begin{proposition}[Le convoi n'est jamais coupé]\label{prop:convoi}
+Sous les hypothèses de la section~\ref{sec:prop} :
+\begin{enumerate}[label=(\roman*)]
+\item un convoi admis détient ses zones pendant toute sa durée $d_g$, quel que soit le changement de phase ;
+\item les mouvements conflictuels de la phase suivante sont retardés d'au plus $\delta_{\max}$ après $\tau_\sigma$ ;
+\item si $d_g>g_\sigma^{\max}+\delta_{\max}$ pour toute phase $\sigma\ni m_g$, le convoi n'est jamais admis (il faut alors allonger les phases ou $\delta_{\max}$) ; si $d_g\le g_\sigma^{\min}+\delta_{\max}$ pour une phase $\sigma\ni m_g$, il est admissible au début de chaque occurrence de $\sigma$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Un processus ne libère ses zones qu'à la transition $T\to D$ (définition~\ref{def:automate}), et rien d'autre ne modifie $a$ à la baisse. (ii) C'est le lemme~\ref{lem:degagement} : à la date $\tau_\sigma+\delta_{\max}$, les zones que le convoi retenait sont libres, et (A1) autorise alors les mouvements de la phase suivante. (iii) Admis à la date $t$ sous la phase $\sigma$ débutée à la date $b$, le convoi doit vérifier (A3) : $t+d_g\le\tau_\sigma+\delta_{\max}$, avec $t\ge b$ et $\tau_\sigma=b+g_\sigma$. Cela impose $d_g\le g_\sigma+\delta_{\max}\le g_\sigma^{\max}+\delta_{\max}$, d'où la première assertion. Inversement, si $d_g\le g_\sigma^{\min}+\delta_{\max}$, (A3) est vraie à la date $t=b$.
+\end{proof}
+
+Le paradoxe du convoi tient à une confusion : on y voit le feu comme la \emph{source} du droit de passage. Dans notre modèle, le feu est une \emph{sortie} du contrôleur ; le droit de passage est la réservation, et la sûreté repose sur l'occupation $B^{\top}a\le\Capa$. Le feu qui change ne coupe pas le convoi : il ouvre la phase suivante, dont les mouvements conflictuels attendent, par (A1), que le convoi ait dégagé.
+
+\subsection{Véhicules d'urgence}
+
+Les véhicules d'urgence sont de classe stricte. À l'arrivée d'une urgence, le contrôleur interrompt le cycle normal et ouvre \emph{sans délai} une phase d'urgence $\sigma_U$ dont $\Phi_{\sigma_U}$ contient le mouvement de la plus petite urgence en attente et dont la fin planifiée est $\tau_{\sigma_U}=t+d_U$. Les processus déjà admis ne sont pas retirés : on préempte le plan de signalisation, jamais un processus engagé. Les mouvements en conflit avec l'urgence attendent, par (A1), la libération des zones.
+
+\begin{proposition}[Latence des urgences]\label{prop:urgence}
+Sous les hypothèses~\ref{hyp:realisable}, \ref{hyp:duree} et \ref{hyp:atomique}, une urgence $u$ précédée de $n_U$ autres urgences est admise au plus tard $(n_U+1)\Dmax$ après sa demande.
+\end{proposition}
+
+\begin{proof}
+Les urgences sont ordonnées par date de demande, donc aucune urgence qui arrive après $u$ ne la précède : on est dans le cas sans arrivée de $S_u$ de la proposition~\ref{prop:attente}. La phase d'urgence étant ouverte sans délai, (A3) est vraie pour la plus petite urgence en attente, et on peut prendre $T_1=\Dmax$. La borne est $(n_U+1)\Dmax$.
+\end{proof}
+
+Deux compléments, à valider avec l'enseignant. \aval{règles de priorité des urgences} \emph{Inversion de priorité} : une ambulance bloquée derrière des véhicules ordinaires dans la même voie attend en réalité ces véhicules, qui ne peuvent la dépasser. On la corrige par \emph{héritage de priorité} : la clé de service d'un processus devient le minimum des clés des processus situés derrière lui dans la même voie, ce qui fait avancer les véhicules qui précèdent l'urgence. Les démonstrations de la section~\ref{sec:prop} se transposent avec cette clé effective, mais la preuve détaillée reste à écrire. \emph{Famine} : une classe stricte qui réclame sans fin affame les autres, d'où un plafond à paramétrer, par exemple au plus $n_E$ phases d'urgence consécutives.
+
+\subsection{Rond-point}
+
+\begin{definition}[Rond-point]\label{def:rondpoint}
+Un \emph{rond-point} à $k\ge2$ segments est formé de zones de conflit $r_0,\dots,r_{k-1}$ de capacité $1$ (les indices sont lus modulo $k$) et, pour chaque branche $j$, d'une zone de sortie $x_j$. Un mouvement de l'entrée $i$ vers la sortie $j\neq i$ a pour support $\{r_i,r_{i+1},\dots,r_j\}\cup\{x_j\}$, parcouru dans cet ordre.
+\end{definition}
+
+\begin{proposition}[Interblocage de l'anneau]\label{prop:anneau}
+Avec la politique naïve, $k$ processus qui suivent les mouvements $i\to i+1$ ($i=0,\dots,k-1$) peuvent s'interbloquer : chacun détient $r_i$ et attend $r_{i+1}$, détenue par le suivant.
+\end{proposition}
+
+\begin{proof}
+Le support de $i\to i+1$ est $\{r_i,r_{i+1},x_{i+1}\}$. Si le processus $i$ détient $r_i$ pour tout $i$, chacun attend $r_{i+1}$ détenue par le processus $i+1$, ce qui forme un cycle d'attente de longueur $k$ : c'est le problème des $k$ philosophes sur la table ronde.
+\end{proof}
+
+Le rond-point est une instance du modèle de la section~\ref{sec:modele}, avec supports contigus. La réservation atomique de l'arc complet et de la sortie (hypothèse~\ref{hyp:atomique}) donne donc la sûreté et l'absence d'interblocage par les théorèmes~\ref{th:surete} et~\ref{th:interblocage}. Il existe une variante décentralisée, sans arbitre qui réserve tout l'arc.
+
+\begin{proposition}[Variante à capacité $k-1$]\label{prop:kmoins1}
+Supposons que (R1) un processus ne détient qu'un segment de l'anneau à la fois et avance vers le segment suivant seulement s'il est libre, (R2) un processus n'entre sur l'anneau que si, après son entrée, au moins un segment reste libre, et (R3) les sorties évacuent toujours leurs processus en temps borné. Alors, tant que l'anneau est occupé, un déplacement est possible ou une sortie le devient en temps borné : il n'y a pas d'interblocage.
+\end{proposition}
+
+\begin{proof}
+Par (R2), il existe toujours un segment libre $f$. Si l'anneau est occupé, remontons depuis $f$ à contresens jusqu'au premier segment occupé $s$ ; entre $s$ et $f$ tous les segments sont libres, donc le segment qui suit $s$ est libre. Le processus qui occupe $s$ veut soit avancer vers ce segment libre, ce qu'il peut faire, soit sortir, ce qui devient possible en temps borné par (R3). Le système progresse donc toujours.
+\end{proof}
+
+La règle (R2) est la transposition de la règle du code de la route qui interdit de s'engager si l'on ne peut pas dégager. Elle correspond, pour les philosophes, à n'admettre que $k-1$ convives à table. \aval{règle de priorité à l'anneau et nombre de segments}

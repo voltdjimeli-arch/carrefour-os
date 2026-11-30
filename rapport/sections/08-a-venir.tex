@@ -1,0 +1,43 @@
+\section{Décisions, suite et questions ouvertes}\label{sec:avenir}
+
+\subsection{Décisions de modélisation prises}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm}}
+\toprule
+\textbf{Décision} & \textbf{Statut}\\
+\midrule
+Circulation à droite (volant à gauche) & Indiqué par l'équipe\\
+Aucune préemption d'un processus engagé & Hypothèse du problème\\
+Instance de référence : 4 branches, 1 voie entrante et 1 sortante, 4 zones de capacité 1 & À valider (énoncé)\\
+Virage à gauche modélisé sur 3 zones (trajectoire qui suit les voies) & Hypothèse de modélisation\\
+Interblocage évité en brisant la détention-attente (C2) : réservation tout-ou-rien, sortie incluse & Démontré (théorème~\ref{th:interblocage})\\
+Équité par ordre de service $\prec$ (avances $\theta_c$, classes strictes) & Démontré (proposition~\ref{prop:attente})\\
+Lecteurs-rédacteurs par poids dans $B$ & Défini (§\ref{sec:ext})\\
+Markov : évaluation et choix d'actions sûres, jamais la sûreté & Défini (§\ref{sec:perf})\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Suite du travail}
+
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Implémentation C/POSIX} \arediger{mutex central, variable de condition, file d'attente ordonnée par $\prec$, condition (A1)--(A3) évaluée sous le verrou.}
+\item \textbf{Simulation à événements discrets et interface graphique} \arediger{horloge d'événements, scénarios de charge, d'urgence, de convoi et de processus fautif.}
+\item \textbf{Résultats} \arediger{comparaison politique naïve et réservation atomique, attentes moyennes et maximales, débit, calcul de $N=(I-Q_t)^{-1}$ sur l'instance bornée.}
+\item \textbf{Affinement des zones} \arediger{découpage plus fin que quatre zones, effet sur le nombre de phases (proposition~\ref{prop:chi}).}
+\item \textbf{Démonstrations à détailler} \arediger{héritage de priorité (§\ref{sec:ext}), cas des classes strictes continues.}
+\end{enumerate}
+
+\subsection{Questions ouvertes à valider avec l'enseignant}
+
+\begin{itemize}
+\item Existe-t-il un énoncé complet ou un schéma du carrefour ? Combien de branches et de voies ?
+\item Quel code de la route faut-il modéliser : priorité, cédez-le-passage, stop, feux, giratoire, passages piétons ?
+\item Les processus doivent-ils être des threads ou des processus POSIX séparés ?
+\item Quels livrables et quelles propriétés doivent figurer dans le rapport et la démonstration ?
+\item Quelle interface graphique ou plateforme est attendue ?
+\item La grille de notation est-elle disponible ?
+\end{itemize}

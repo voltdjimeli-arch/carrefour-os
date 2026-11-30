@@ -1,0 +1,50 @@
+\section{Évaluation de la performance}\label{sec:perf}
+
+La sûreté et l'absence d'interblocage sont des propriétés \emph{garanties par construction} ; la performance (attentes, files, débit) se \emph{mesure}. Cette section donne les outils pour la quantifier : une condition de stabilité, la loi de Little, et un modèle markovien.
+
+\subsection{Charge et condition de stabilité}
+
+Supposons des arrivées de taux moyen $\lambda_m$ pour le mouvement $m$ et une durée de détention moyenne $\bar d_m$, en régime stationnaire.
+
+\begin{proposition}[Condition nécessaire de stabilité]\label{prop:stabilite}
+Pour toute zone $z$, la \emph{charge} $\rho_z=\dfrac{1}{\Capa_z}\sum_{m\in\Mouv}\lambda_m\,\bar d_m\,B_{mz}$ vérifie $\rho_z\le1$ si les files restent stables.
+\end{proposition}
+
+\begin{proof}
+Si les files sont stables, le débit de sortie de chaque mouvement égale son taux d'arrivée $\lambda_m$. La loi de Little (§\ref{sec:little}), appliquée à la zone $z$ comme sous-système où un processus $m$ séjourne $\bar d_m$ en consommant $B_{mz}$ unités, donne une occupation moyenne $\sum_m\lambda_m\bar d_mB_{mz}$. D'après le théorème~\ref{th:surete}, l'occupation de $z$ ne dépasse jamais $\Capa_z$ ; sa moyenne non plus.
+\end{proof}
+
+\begin{exemple}[Instance de référence]
+Dans l'instance de référence, chacune des quatre zones est utilisée par exactement six mouvements. Si les $12$ mouvements ont le même taux $\lambda$ et la même durée $\bar d$, la condition devient $6\lambda\bar d\le1$, soit $\lambda\le1/(6\bar d)$ par mouvement. Cette borne est \emph{optimiste} : les conflits, les phases et les temps de dégagement réduisent la capacité réelle (voir la proposition~\ref{prop:chi}). Le dépassement de la borne n'est pas un interblocage : c'est une saturation, qu'aucun protocole de synchronisation ne supprime.
+\end{exemple}
+
+Lorsqu'une classe stricte sature une zone ($\rho_z^{U}\ge1$ pour la seule classe $U$), les autres classes risquent de ne jamais être servies sur cette zone : c'est la famine de l'hypothèse~\ref{hyp:finis}, à mesurer par simulation.
+
+\subsection{Loi de Little}\label{sec:little}
+
+Soient $a_i$ la date d'arrivée et $d_i$ la date de départ du $i$-ème processus d'un sous-système, et $N(t)=\sum_i\mathbf 1_{[a_i,d_i)}(t)$ le nombre de processus présents. Par le théorème de convergence monotone de Beppo Levi, qui permet d'intervertir somme et intégrale pour des termes positifs,
+\[
+\int_0^{\infty}N(t)\,dt=\sum_i(d_i-a_i).
+\]
+L'aire sous la courbe de file est la somme des temps de séjour individuels. Pour un régime stationnaire, on en déduit la loi de Little~\cite{little61} : $L=\lambda W$, où $L$ est le nombre moyen de processus présents, $\lambda$ le débit d'arrivée et $W$ le temps de séjour moyen.
+
+\subsection{Modèle markovien}
+
+\begin{definition}[Chaîne du carrefour]\label{def:markov}
+Fixons une borne $Q_{\max}$ sur les files. L'espace d'états fini est $\mathcal{S}=\{(O,\ell,\sigma)\}$ avec $O\in\prod_z\{0,\dots,\Capa_z\}$ l'occupation des zones, $\ell=(\ell_b)_b$ les longueurs de files des branches ($\ell_b\le Q_{\max}$) et $\sigma$ la phase. Une chaîne de Markov à temps discret de matrice de transition $P$ est obtenue en discrétisant les arrivées (par exemple de Bernoulli) et les durées (par exemple géométriques) ; une \emph{politique} choisit, parmi les actions d'admission sûres, celle qui est appliquée.
+\end{definition}
+
+Trois résultats classiques~\cite{norris97,puterman94} s'appliquent à cette chaîne.
+\begin{enumerate}[label=(\alph*)]
+\item Si $P$ est irréductible et apériodique, l'application $\pi\mapsto\pi P$ est une contraction pour la norme $\ell^1$ sur le simplexe, qui est fermé donc complet. Le théorème du point fixe de Banach donne une unique loi stationnaire $\pi$, vers laquelle on converge géométriquement ; la fraction du temps passée dans chaque état s'en déduit.
+\item Pour une chaîne absorbante, de bloc transitoire $Q_t$, la matrice fondamentale est $N=(I-Q_t)^{-1}=\sum_{k\ge0}Q_t^k$ (série de Neumann, convergente si le rayon spectral de $Q_t$ est inférieur à~$1$). Le temps moyen avant absorption est $N\mathbf 1$, et la probabilité d'absorption dans chaque état absorbant se lit dans $N$ multipliée par le bloc de sortie.
+\item Pour une décision de contrôle (processus de décision markovien), l'opérateur de Bellman est une contraction de rapport $\gamma<1$ pour la norme du sup ; l'itération de la valeur converge, par le théorème de Banach, vers l'unique valeur optimale.
+\end{enumerate}
+
+\begin{remarque}[Ce que Markov ne fait pas]
+Une probabilité d'interblocage faible n'est pas nulle. La sûreté et l'absence d'interblocage se démontrent sur le \emph{support} de $P$, qui est un automate : on impose $P(x,y)=0$ pour tout état $y$ violant~\eqref{eq:surete}, et un interblocage est un état absorbant non final qui doit être \emph{inaccessible} dans le graphe du support. Les résultats de la section~\ref{sec:prop} garantissent cette inaccessibilité sous la réservation atomique. La chaîne sert ensuite à évaluer des performances et à choisir parmi des actions déjà sûres ; elle ne rend pas la préemption possible et n'est utile qu'à \emph{anticiper} (par exemple fermer une entrée avant la saturation), puisque aucun retour en arrière n'existe.
+\end{remarque}
+
+\begin{remarque}[Comparaison à mener]
+Pour la politique naïve, le point (b) permet de calculer la probabilité d'absorption dans l'interblocage (qui tend vers~$1$ avec le temps, puisqu'un état d'interblocage est accessible). Pour la réservation atomique, elle est nulle. Mesurer cet écart sur la même instance est un résultat à présenter. \arediger{calcul numérique de $N$ sur l'instance bornée}
+\end{remarque}
