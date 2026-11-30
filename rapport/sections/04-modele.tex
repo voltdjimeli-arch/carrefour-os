@@ -1,0 +1,117 @@
+\section{Modèle global}\label{sec:modele}
+
+Cette section assemble les définitions de la section~\ref{sec:def} en un système complet : un automate par processus, une configuration globale, un ordre de service, un contrôleur de phases et une règle d'admission. Les notations suivent le modèle global du projet : l'état global est $x=(q,O,\phi,Q,R)$.
+
+\subsection{Classes de processus et paramètres}
+
+Les processus appartiennent à des classes : $V$ (véhicule ordinaire), $P$ (piéton), $G$ (convoi indivisible) et $U$ (véhicule d'urgence). Chaque classe $c$ est soit \emph{stricte}, soit munie d'une \emph{avance} $\theta_c\ge0$ : elle est alors traitée comme si elle avait demandé $\theta_c$ unités de temps plus tôt. Par défaut, $U$ est stricte et les autres classes ont une avance (nulle pour $V$). Ces valeurs sont des paramètres de la politique, pas des faits du cours. \aval{hiérarchie des classes et avances}
+
+Un convoi $g$ est un \emph{seul} processus de classe $G$ ; sa durée de détention vaut $d_g\simeq L_g/v_g+d_{\text{dégagement}}$, où $L_g$ est sa longueur, $v_g$ sa vitesse simulée et $d_{\text{dégagement}}$ le temps de dégagement.
+
+\subsection{Automate d'un processus}
+
+\begin{definition}[Automate d'un processus]\label{def:automate}
+L'automate temporisé du processus $p$ a cinq états : $A$ (approche), $W$ (attente), $R$ (réservé), $T$ (traversée) et $D$ (dégagé). Il possède une horloge $x_p$. Ses transitions sont :
+\begin{itemize}
+\item $A\to W$ à la date $r_p$ (événement \emph{demande}) ;
+\item $W\to R$ à l'événement \emph{admission}, déclenché par l'arbitre (définition~\ref{def:admission}) ; l'horloge est remise à zéro ;
+\item $R\to T$ (événement \emph{début}), sans condition ;
+\item $T\to D$ (événement \emph{libération}) lorsque $x_p=d_p$.
+\end{itemize}
+Les états $R$ et $T$ portent l'invariant $x_p\le d_p$. Un processus qui se trouve dans $R$ ou $T$ \emph{détient une réservation}.
+\end{definition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Stealth,node distance=2.7cm,auto,every state/.style={minimum size=0.9cm,inner sep=1pt}]
+  \node[state,initial,initial text={}] (A) {$A$};
+  \node[state,right of=A] (W) {$W$};
+  \node[state,right of=W] (R) {$R$};
+  \node[state,right of=R] (T) {$T$};
+  \node[state,accepting,right of=T] (D) {$D$};
+  \path[->] (A) edge node {\footnotesize demande} (W)
+            (W) edge node {\footnotesize admission} node[below] {\scriptsize $x_p:=0$} (R)
+            (R) edge node {\footnotesize début} (T)
+            (T) edge node {\footnotesize libération} node[below] {\scriptsize $x_p=d_p$} (D);
+  \node[below=0.5cm of R,font=\scriptsize] {invariant $x_p\le d_p$ en $R$ et en $T$};
+\end{tikzpicture}
+\caption{Automate temporisé d'un processus. Un processus ne détient rien en $A$ et en $W$ : c'est la clé de la prévention de l'interblocage.}
+\label{fig:automate}
+\end{figure}
+
+\subsection{Configuration globale}
+
+\begin{definition}[Configuration]\label{def:config}
+Une \emph{configuration} est un tuple $x=(q,O,\phi,Q,R)$ où :
+\begin{itemize}
+\item $q$ associe à chaque processus présent son état dans $\{A,W,R,T,D\}$ ;
+\item $a\in\mathbb{N}^{\Mouv}$ est défini par $a_m=\#\{p : m_p=m,\ q_p\in\{R,T\}\}$ et $O=B^{\top}a$ est l'occupation des zones ;
+\item $\phi$ décrit la phase courante du contrôleur (définition~\ref{def:controleur}) ;
+\item $Q=\{p : q_p=W\}$ est l'ensemble des processus en attente, muni de l'ordre $\prec$ ;
+\item $R=\{p : q_p\in\{R,T\}\}$ est l'ensemble des réservations en cours.
+\end{itemize}
+\end{definition}
+
+L'occupation $O$ et l'ensemble $R$ se déduisent de $q$ ; nous les conservons pour rester cohérents avec le modèle global du projet.
+
+\subsection{Ordre de service}
+
+\begin{definition}[Ordre de service]\label{def:ordre}
+Pour un processus $p$ de classe non stricte, posons $\kappa(p)=r_p-\theta_{c_p}$. L'\emph{ordre de service} $\prec$ est l'ordre total strict défini par la clé lexicographique $\bigl(s_p,\ \kappa(p),\ \mathrm{id}_p\bigr)$, où $s_p=0$ si $c_p$ est stricte et $s_p=1$ sinon (pour une classe stricte, $\kappa(p)=r_p$). On écrit $p\prec q$ si la clé de $p$ est strictement plus petite que celle de $q$.
+\end{definition}
+
+\begin{remarque}
+Si toutes les avances sont égales et qu'aucune classe n'est stricte, $\prec$ est l'ordre d'arrivée (FIFO), départagé par les identifiants. Une avance finie $\theta_c$ permet à un processus de la classe $c$ de dépasser seulement ceux qui ont demandé moins de $\theta_c$ unités de temps avant lui : c'est un \emph{vieillissement}, qui borne les dépassements. Une classe stricte passe toujours avant les autres, et peut donc les affamer si ses demandes sont continues ; ce risque est mesuré au §\ref{sec:perf}.
+\end{remarque}
+
+\subsection{Contrôleur de phases}
+
+\begin{definition}[Contrôleur de phases]\label{def:controleur}
+Un \emph{contrôleur de phases} est un automate temporisé muni d'une horloge $y$ et d'une suite cyclique de phases $\sigma_0,\dots,\sigma_{L-1}$. Chaque phase $\sigma$ a un ensemble $\Phi_\sigma\subseteq\Mouv$ de mouvements \emph{autorisés}, une durée planifiée $g_\sigma\in[g_\sigma^{\min},g_\sigma^{\max}]$ et une date de fin planifiée $\tau_\sigma$ (début de la phase $+\,g_\sigma$). On note $\Theta$ la durée maximale entre deux débuts consécutifs d'une même phase, et $\delta_{\max}\ge0$ la \emph{prolongation maximale} tolérée au-delà de $\tau_\sigma$.
+
+En mode \emph{sans signal}, il n'y a qu'une phase, avec $\Phi=\Mouv$, $\tau=+\infty$ et $\Theta=0$.
+\end{definition}
+
+Rien n'oblige $\Phi_\sigma$ à être un ensemble de mouvements compatibles : la sûreté ne dépend pas des feux, mais de l'occupation (théorème~\ref{th:surete}). Une phase \emph{permissive}, où des mouvements en conflit sont autorisés ensemble, reste donc sûre ; l'arbitre résout les conflits au cas par cas.
+
+\subsection{Règle d'admission}
+
+\begin{definition}[Règle d'admission]\label{def:admission}
+Soit $x$ une configuration, $t$ la date courante, $\sigma$ la phase courante et $p\in Q$. Le processus $p$ est \emph{admissible} si les trois conditions suivantes sont vérifiées :
+\begin{enumerate}[label=(A\arabic*)]
+\item \emph{capacité} : $B^{\top}(a+e_{m_p})\le\Capa$ ;
+\item \emph{ordre} : pour tout $q\in Q$ avec $q\prec p$, on n'a pas $m_q\bowtie m_p$ ;
+\item \emph{signalisation} : $m_p\in\Phi_\sigma$ et $t+d_p\le\tau_\sigma+\delta_{\max}$.
+\end{enumerate}
+L'\emph{admission} est la transition atomique $W\to R$ qui fait passer $a$ à $a+e_{m_p}$. L'arbitre est \emph{conservatif} : tout processus admissible est admis sans délai, dans l'ordre $\prec$ si plusieurs le sont à la fois.
+\end{definition}
+
+Les trois conditions ont chacune un rôle. (A1) garantit la sûreté. (A2) garantit l'équité : un processus ne passe pas devant un processus plus ancien (ou plus prioritaire) avec lequel il partage une zone. (A3) relie le modèle aux feux et borne le temps pendant lequel un processus admis retient des zones après la fin nominale d'une phase.
+
+\begin{definition}[Section critique]
+La \emph{section critique} d'un processus admis à la date $t_{\mathrm{adm}}$ est l'intervalle $[t_{\mathrm{adm}},\,t_{\mathrm{adm}}+d_p)$, pendant lequel il détient toutes les zones de $S(m_p)$.
+\end{definition}
+
+\subsection{Plans de phases}
+
+\begin{definition}[Plan de phases compatible]
+Un \emph{plan de phases compatible} est une partition de $\Mouv$ en classes $\Phi_0,\dots,\Phi_{L-1}$, chacune étant un ensemble de mouvements deux à deux compatibles. C'est une coloration propre du graphe de conflits $G$ ; le nombre minimal de phases est son nombre chromatique $\chi(G)$.
+\end{definition}
+
+\begin{proposition}\label{prop:chi}
+Pour l'instance de référence, $\chi(G)=6$. Un plan à six phases est
+\[
+\begin{aligned}
+&\{\mv{E}{N},\mv{N}{E}\},\quad \{\mv{E}{S},\mv{S}{E}\},\quad \{\mv{O}{S},\mv{S}{O}\},\\
+&\{\mv{N}{O},\mv{O}{N}\},\quad \{\mv{N}{S},\mv{S}{N}\},\quad \{\mv{E}{O},\mv{O}{E}\}.
+\end{aligned}
+\]
+\end{proposition}
+
+\begin{proof}
+Les six mouvements qui utilisent $z_2$ ($\mv{E}{O}$, $\mv{E}{N}$, $\mv{E}{S}$, $\mv{S}{N}$, $\mv{S}{O}$, $\mv{O}{N}$) partagent tous $z_2$ : ils forment une clique de taille $6$, donc $\chi(G)\ge6$. Chacune des six classes ci-dessus est formée de deux mouvements aux supports disjoints (lecture du tableau~\ref{tab:B}), d'où $\chi(G)\le6$.
+\end{proof}
+
+\begin{remarque}
+Six phases est un nombre élevé : il mesure le coût du découpage grossier en quatre zones et du virage à gauche sur trois zones. Un découpage plus fin, ou des phases permissives, réduirait ce nombre. Ce résultat est à retenir comme un argument pour affiner les zones. \aval{découpage en zones et nombre de phases}
+\end{remarque}

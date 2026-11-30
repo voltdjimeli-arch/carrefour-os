@@ -1,0 +1,129 @@
+\section{Propriétés et démonstrations}\label{sec:prop}
+
+Cette section énonce les hypothèses, puis démontre la sûreté, l'absence d'interblocage et l'attente bornée du modèle de la section~\ref{sec:modele}. Elle montre aussi, par contraste, qu'une politique naïve s'interbloque et qu'un processus fautif provoque une collision.
+
+\subsection{Hypothèses}
+
+\begin{hypothese}[Conformité et durées bornées]\label{hyp:duree}
+Tous les processus suivent leur automate (définition~\ref{def:automate}) : aucun processus fautif, aucune panne. En particulier $d_p\le\Dmax$ pour tout $p$, et un processus admis libère ses zones exactement $d_p$ unités de temps après son admission.
+\end{hypothese}
+
+\begin{hypothese}[Atomicité, sortie incluse]\label{hyp:atomique}
+L'admission réserve d'un coup toutes les zones du support, y compris les zones de sortie et d'espace aval : $S(m)$ contient le chemin complet.
+\end{hypothese}
+
+\begin{hypothese}[Signalisation vivante]\label{hyp:signal}
+Pour tout mouvement $m$, il existe une phase $\sigma$ avec $m\in\Phi_\sigma$ et $\Dmax\le g_\sigma^{\min}+\delta_{\max}$, et la suite cyclique des phases revisite $\sigma$ au moins une fois toutes les $\Theta$ unités de temps.
+\end{hypothese}
+
+\begin{hypothese}[Prédécesseurs en nombre fini]\label{hyp:finis}
+Pour tout processus $p$, l'ensemble $S_p=\{q : q\prec p\}$ des processus qui le précèdent dans l'ordre de service est fini ; on note $n_p=|S_p|$.
+\end{hypothese}
+
+L'hypothèse~\ref{hyp:finis} est vraie dès que les arrivées sont en nombre fini dans toute fenêtre bornée, que les avances $\theta_c$ sont finies et qu'aucune classe stricte ne réclame sans fin. Elle échoue exactement dans le cas d'un flux continu de processus stricts, qui peut affamer les autres classes (voir §\ref{sec:perf}). On pose $T_1=\Dmax+\Theta$.
+
+\subsection{Sûreté}
+
+\begin{theoreme}[Sûreté]\label{th:surete}
+Dans toute configuration atteignable du système, $B^{\top}a\le\Capa$. Aucune collision n'est donc possible entre processus conformes.
+\end{theoreme}
+
+\begin{proof}
+Par récurrence sur les transitions. Dans la configuration initiale, $a=0$ et $0\le\Capa$. Une admission n'a lieu que si (A1) est vraie : $B^{\top}(a+e_m)\le\Capa$, donc la nouvelle configuration est sûre. Une libération remplace $a$ par $a-e_m$ ; comme $B\ge0$, on a $B^{\top}(a-e_m)\le B^{\top}a\le\Capa$. Les autres transitions (demande, début, passage de phase) ne modifient pas $a$.
+\end{proof}
+
+\subsection{Interblocage}
+
+\begin{exemple}[Un cycle d'attente sur l'instance de référence]\label{ex:cycle}
+Les mouvements $\mv{N}{S}$, $\mv{O}{E}$, $\mv{S}{N}$ et $\mv{E}{O}$ traversent respectivement $(z_1,z_4)$, $(z_4,z_3)$, $(z_3,z_2)$ et $(z_2,z_1)$. Si chacun détient sa première zone et attend la seconde, le premier attend $z_4$ détenue par le deuxième, qui attend $z_3$ détenue par le troisième, qui attend $z_2$ détenue par le quatrième, qui attend $z_1$ détenue par le premier : c'est le problème des philosophes, avec quatre zones pour fourchettes. Les trajectoires imposent le cycle $z_1\to z_4\to z_3\to z_2\to z_1$, donc aucun ordre total des zones n'est compatible avec elles : on ne peut pas briser l'attente circulaire (C4) par un ordre.
+\end{exemple}
+
+\begin{proposition}[Politique naïve]\label{prop:naive}
+Appelons \emph{politique naïve} celle où chaque processus acquiert les zones de son chemin une à une, dans l'ordre, en gardant les précédentes. Alors, déjà avec deux processus, un interblocage est atteignable : $\mv{N}{E}$ détient $z_1,z_4$ et attend $z_3$ ; $\mv{S}{O}$ détient $z_3,z_2$ et attend $z_1$.
+\end{proposition}
+
+\begin{proof}
+Les chemins sont $(z_1,z_4,z_3)$ pour $\mv{N}{E}$ et $(z_3,z_2,z_1)$ pour $\mv{S}{O}$. Dans la configuration décrite, chacun attend une zone détenue par l'autre, et aucun ne peut progresser. Elle est atteignable en faisant avancer $\mv{N}{E}$ de deux zones, puis $\mv{S}{O}$ de deux zones. Une exploration exhaustive (§\ref{sec:verif}) confirme que deux processus sont le minimum.
+\end{proof}
+
+\begin{definition}[Graphe d'attente]
+Le \emph{graphe d'attente} d'une configuration a pour sommets les processus présents. Il y a un arc $p\to q$ si $p\in Q$ et si (i) $q\in R$ et $S(m_p)\cap S(m_q)\neq\emptyset$ (le processus $q$ détient une zone demandée par $p$), ou (ii) $q\in Q$, $q\prec p$ et $m_q\bowtie m_p$ ($p$ attend son tour derrière $q$).
+\end{definition}
+
+\begin{lemme}[Tour de service]\label{lem:tour}
+Sous les hypothèses~\ref{hyp:duree}, \ref{hyp:atomique} et \ref{hyp:signal}, et avec l'hypothèse de réalisabilité~\ref{hyp:realisable}, soit $p^*$ le plus petit processus de $Q$ à l'instant $s$ pour l'ordre $\prec$. Si aucun processus plus petit que $p^*$ n'arrive pendant $[s,s+T_1)$, alors $p^*$ est admis avant $s+T_1$.
+\end{lemme}
+
+\begin{proof}
+(a) Pendant $[s,s+T_1)$, tout processus $q$ admis autre que $p^*$ vérifie $p^*\prec q$ (minimalité de $p^*$ et absence de nouvel arrivant plus petit). Par (A2), $m_q\bowtie m_{p^*}$ est exclu : le support de $q$ est disjoint de celui de $p^*$. Donc aucune admission nouvelle ne touche les zones de $S(m_{p^*})$ : leur occupation ne peut que décroître.
+
+(b) Tout processus admis avant $s$ libère ses zones avant $s+\Dmax$ (hypothèse~\ref{hyp:duree}). À l'instant $s+\Dmax$, l'occupation de chaque zone de $S(m_{p^*})$ est donc nulle, et (A1) est vraie grâce à l'hypothèse~\ref{hyp:realisable}. Le support de $m_{p^*}$ contient le chemin complet (hypothèse~\ref{hyp:atomique}). (A2) est vraie car $p^*$ est minimal.
+
+(c) Par l'hypothèse~\ref{hyp:signal}, il existe une phase $\sigma\ni m_{p^*}$ qui débute à une date $u\in[s+\Dmax,\,s+\Dmax+\Theta)$. À cette date, $\tau_\sigma=u+g_\sigma\ge u+g_\sigma^{\min}$, donc $u+d_{p^*}\le u+\Dmax\le\tau_\sigma+\delta_{\max}$ : (A3) est vraie. Comme l'arbitre est conservatif, $p^*$ est admis au plus tard à la date $u<s+T_1$. En mode sans signal, (A3) est toujours vraie et $T_1=\Dmax$.
+\end{proof}
+
+\begin{theoreme}[Absence d'interblocage]\label{th:interblocage}
+Sous les hypothèses~\ref{hyp:realisable}, \ref{hyp:duree}, \ref{hyp:atomique} et \ref{hyp:signal} :
+\begin{enumerate}[label=(\roman*)]
+\item le graphe d'attente de toute configuration atteignable est acyclique ;
+\item si des processus sont admis, ils libèrent leurs zones au plus tard $\Dmax$ après leur admission ; si aucun n'est admis et que $Q\neq\emptyset$, le plus petit processus de $Q$ est admis avant $T_1$, à moins qu'un processus plus petit n'arrive.
+\end{enumerate}
+\end{theoreme}
+
+\begin{proof}
+(i) Un processus de $R$ n'a aucun arc sortant, et un processus de $Q$ ne détient rien (il n'est pas dans $R$) : les seuls arcs vers $Q$ sont de type (ii) et vont d'un processus vers un processus strictement plus petit pour $\prec$. Un cycle ne pourrait donc contenir que des sommets de $Q$ avec $p_1\succ p_2\succ\dots\succ p_1$, ce qui est impossible dans un ordre total strict.
+
+(ii) La première partie est l'hypothèse~\ref{hyp:duree}. La seconde est le lemme~\ref{lem:tour}.
+\end{proof}
+
+\begin{remarque}
+La preuve utilise de façon essentielle que l'attente se fait \emph{sans rien détenir} : c'est le bris de (C2). Dans la politique naïve, des processus en attente détiennent des zones, des arcs partent des processus détenteurs, et le cycle de l'exemple~\ref{ex:cycle} devient possible.
+\end{remarque}
+
+\subsection{Attente bornée et absence de famine}
+
+\begin{proposition}[Attente bornée]\label{prop:attente}
+Sous les hypothèses~\ref{hyp:realisable} à \ref{hyp:finis}, tout processus $p$ est admis au plus tard à la date $r_p+(2n_p+1)\,T_1$. Si aucun processus de $S_p$ n'arrive après $r_p$ (par exemple en FIFO pur), la borne est $r_p+(n_p+1)\,T_1$.
+\end{proposition}
+
+\begin{proof}
+Découpons le temps après $r_p$ en intervalles consécutifs de longueur $T_1$. À chaque instant $s\ge r_p$ avant l'admission de $p$, le plus petit processus $p^*$ de $Q$ vérifie $p^*\preceq p$, donc $p^*\in S_p\cup\{p\}$. Si aucun processus de $S_p$ n'arrive pendant l'intervalle qui débute en $s$, le lemme~\ref{lem:tour} montre que $p^*$ est admis avant la fin de l'intervalle (un arrivant qui n'est pas dans $S_p$ est plus grand que $p$, donc plus grand que $p^*$). Chaque tel intervalle fait donc diminuer d'au moins un le nombre de processus de $S_p\cup\{p\}$ non encore admis, qui vaut au plus $n_p+1$. Un intervalle contenant une arrivée de $S_p$ est \emph{perdu} ; il y en a au plus $n_p$, puisque chaque arrivée n'en perd qu'un. Le temps total est au plus $(n_p+1+n_p)T_1$. Sans arrivée de $S_p$ après $r_p$, aucun intervalle n'est perdu, et la borne est $(n_p+1)T_1$.
+\end{proof}
+
+\begin{remarque}
+La proposition~\ref{prop:attente} donne l'absence de famine : un processus est servi après un nombre borné de dépassements. C'est le rôle de l'avance $\theta_c$ dans l'ordre de service : elle fixe quels processus peuvent le dépasser. Pour des urgences, $T_1=\Dmax$ car le contrôleur ouvre immédiatement une phase d'urgence (§\ref{sec:ext}) : la latence est bornée par $(n_U+1)\Dmax$ si $n_U$ urgences précèdent la demande.
+\end{remarque}
+
+\subsection{Processus fautif : le refus de priorité}
+
+\begin{definition}[Processus fautif]
+Un \emph{processus fautif} est un processus dont l'automate comporte une transition supplémentaire $W\to T$, franchissable sans admission, qui ajoute $e_{m_p}$ à $a$. Elle modélise un refus de priorité : le processus s'engage sans que l'arbitre l'ait autorisé.
+\end{definition}
+
+\begin{proposition}[Collision]\label{prop:collision}
+Soit $p$ un processus fautif et $q$ un processus conforme dont les mouvements sont en conflit (définition~\ref{def:conflit}). Si $p$ s'engage pendant la section critique de $q$, alors la configuration résultante viole~\eqref{eq:surete}.
+\end{proposition}
+
+\begin{proof}
+Par définition du conflit, il existe une zone $z$ avec $B_{m_pz}+B_{m_qz}>\Capa_z$. Pendant la section critique de $q$ et après l'engagement de $p$, l'occupation de $z$ est au moins $B_{m_pz}+B_{m_qz}>\Capa_z$.
+\end{proof}
+
+Cette proposition justifie l'injection de fautes dans la simulation : un seul processus qui ne respecte pas le protocole suffit à produire une collision, alors que le théorème~\ref{th:surete} garantit son absence quand tous le respectent.
+
+\subsection{Vérification par exploration exhaustive}\label{sec:verif}
+
+Pour recouper les résultats par un calcul, nous avons exploré tous les états atteignables d'une version bornée du modèle (script \texttt{verification/modele\_carrefour.py} du dépôt) : instance de référence, mode sans signal, au plus $5$ processus présents en même temps, un état étant formé des processus actifs et de la file d'attente ordonnée.
+
+\begin{center}
+\small
+\begin{tabular}{@{}l r l@{}}
+\toprule
+Politique & États explorés & Résultat\\
+\midrule
+Réservation atomique & $581\,874$ & $0$ violation de sûreté, $0$ blocage\\
+Naïve (zone par zone) & -- & interblocage atteint avec $2$ processus\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ce calcul est un \emph{contrôle borné} : il recoupe le théorème~\ref{th:surete}, le théorème~\ref{th:interblocage} et la proposition~\ref{prop:naive} sur une instance précise, mais il ne remplace pas les preuves ci-dessus, qui valent pour tout nombre de processus.
