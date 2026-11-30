@@ -6,6 +6,8 @@ Le modèle est en cours d’élaboration. Il s’appuie sur des automates tempor
 
 ## Documents
 
+- [Rapport : modèle formel (sources LaTeX / Overleaf)](rapport/README.md) : référence formelle (définitions, théorèmes, preuves)
+- [Vérification bornée du modèle](verification/modele_carrefour.py)
 - [Modèle global : convois, urgences et interblocage](skill-carrefour-os/references/modele-global.md)
 - [Boîte à outils mathématique, non-préemption et chaînes de Markov](skill-carrefour-os/references/outils-mathematiques-et-preemption.md)
 - [Skill de continuité du projet](skill-carrefour-os/SKILL.md)

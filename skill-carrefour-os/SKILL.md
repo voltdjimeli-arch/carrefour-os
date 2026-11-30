@@ -23,6 +23,7 @@ Accompagner l’utilisateur sur la durée dans la compréhension, la modélisati
 - Circulation à droite (volant à gauche) : indiqué par l’utilisateur ; le véhicule le plus proche d’un piéton qui traverse vient de sa gauche.
 - Aucune préemption possible d’un véhicule engagé : on ne le retire pas pour le déposer ailleurs. L’utilisateur peut écrire « appréhension » par dictée vocale pour « préemption » ; employer « préemption » dans les documents.
 - L’utilisateur veut réutiliser ses acquis (automates, barycentres, topologie, Banach, mesure et intégration, géométrie, algèbre multilinéaire) et a entendu parler des chaînes de Markov sur des états matriciels. Voir la boîte à outils pour leur place réelle.
+- La formalisation complète (définitions, théorèmes, preuves, vérification bornée) est dans [rapport/](../rapport/README.md). En cas de divergence avec les notes de ce dossier, le rapport fait foi pour le formalisme ; mettre alors les notes à jour.
 
 ## Méthode de travail
 
@@ -51,6 +52,9 @@ Accompagner l’utilisateur sur la durée dans la compréhension, la modélisati
 - Canne du non-voyant : c’est une demande, pas un verrou. Le regard à gauche/droite est un test de créneau (avec marge, à cause du délai entre observation et action). Prévoir un modèle coopératif (preuve de sûreté) et un modèle avec processus fautif (injection de faute pour le refus de priorité).
 - Convoi : un seul tube espace-temps, prolongation de dégagement bornée; si elle dépasse la borne, le convoi attend en bloc. Éviter la famine des grosses requêtes par un ordre d’arrivée entre requêtes en conflit.
 - Urgences : préemption du plan de signalisation, héritage de priorité aux véhicules qui précèdent l’urgence dans la même voie, borne de latence à démontrer, plafond contre la famine des ordinaires.
+- La sûreté repose sur l’occupation Bᵀa ≤ K, jamais sur les feux : c’est ce qui résout le paradoxe du convoi. Les phases de feux peuvent être permissives sans perdre la sûreté.
+- Lecteurs-rédacteurs (passage piéton) : résoudre par des poids dans la matrice d’incidence (piétons poids 1, véhicules poids K, un passage par voie), pas par une priorité absolue à une classe.
+- L’ordre de service ≺ (avances par classe, classes strictes) et les conditions d’admission (A1) capacité, (A2) ordre, (A3) signalisation sont définis dans le rapport ; ne pas les redéfinir ailleurs sans mettre le rapport à jour.
 
 ## Continuité
 
