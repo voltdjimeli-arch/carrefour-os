@@ -6,6 +6,8 @@ Le modèle est en cours d’élaboration. Il s’appuie sur des automates tempor
 
 ## Documents
 
+- [Exemple calculé de matrice de conflits](rapport/exemple-matrice-conflits.md)
+
 - [Construction des zones de conflit depuis les trajectoires](rapport/construction-zones-conflit.md)
 
 - [Configuration minimale et exemple hypothétique](rapport/configuration-carrefour.md)
