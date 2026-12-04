@@ -6,6 +6,8 @@ Le modèle est en cours d’élaboration. Il s’appuie sur des automates tempor
 
 ## Documents
 
+- [Dérivation du carrefour depuis les premiers principes](rapport/01-principes-fondamentaux.md)
+
 - [Cadre général et modulaire de synchronisation](rapport/cadre-general-synchronisation.md) : noyau commun et politiques pour interblocage, lecteurs-rédacteurs, famine et priorité
 - [Rapport : modèle formel (sources LaTeX / Overleaf)](rapport/README.md) : référence formelle (définitions, théorèmes, preuves)
 - [Vérification bornée du modèle](verification/modele_carrefour.py)
